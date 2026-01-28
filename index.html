@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Associação</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2c7be5;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .container {
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+    input, button, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+    button {
+      background: #2c7be5;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1a5fc4;
+    }
+    .hidden {
+      display: none;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Minha Associação</h1>
+</header>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <div id="login">
+    <h2>Login</h2>
+    <input id="loginEmail" placeholder="Email">
+    <input id="loginSenha" type="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+    <p><a href="#" onclick="mostrarCadastro()">Criar conta</a></p>
+  </div>
+
+  <!-- CADASTRO -->
+  <div id="cadastro" class="hidden">
+    <h2>Cadastro</h2>
+    <input id="cadNome" placeholder="Nome">
+    <input id="cadEmail" placeholder="Email">
+    <input id="cadSenha" type="password" placeholder="Senha">
+    <button onclick="cadastrar()">Cadastrar</button>
+    <p><a href="#" onclick="mostrarLogin()">Voltar</a></p>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <h2>Bem-vindo 👋</h2>
+
+    <div class="card">
+      <h3>Novo aviso</h3>
+      <textarea id="avisoTexto" placeholder="Escreva o aviso"></textarea>
+      <button onclick="adicionarAviso()">Publicar</button>
+    </div>
+
+    <h3>Avisos</h3>
+    <div id="avisos"></div>
+
+    <button onclick="logout()">Sair</button>
+  </div>
+
+</div>
+
+<script>
+  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+  let avisos = JSON.parse(localStorage.getItem("avisos")) || [];
+
+  function mostrarCadastro() {
+    login.style.display = "none";
+    cadastro.style.display = "block";
+  }
+
+  function mostrarLogin() {
+    cadastro.style.display = "none";
+    login.style.display = "block";
+  }
+
+  function cadastrar() {
+    const nome = cadNome.value;
+    const email = cadEmail.value;
+    const senha = cadSenha.value;
+
+    if (!nome || !email || !senha) {
+      alert("Preencha tudo!");
+      return;
+    }
+
+    usuarios.push({ nome, email, senha });
+    localStorage.setItem("usuarios", JSON.stringify(usuarios));
+    alert("Cadastro realizado!");
+    mostrarLogin();
+  }
+
+  function login() {
+    const email = loginEmail.value;
+    const senha = loginSenha.value;
+
+    const user = usuarios.find(u => u.email === email && u.senha === senha);
+
+    if (!user) {
+      alert("Login inválido");
+      return;
+    }
+
+    localStorage.setItem("usuarioLogado", user.nome);
+    iniciarApp();
+  }
+
+  function iniciarApp() {
+    login.style.display = "none";
+    cadastro.style.display = "none";
+    app.style.display = "block";
+    carregarAvisos();
+  }
+
+  function adicionarAviso() {
+    const texto = avisoTexto.value;
+    if (!texto) return;
+
+    avisos.unshift(texto);
+    localStorage.setItem("avisos", JSON.stringify(avisos));
+    avisoTexto.value = "";
+    carregarAvisos();
+  }
+
+  function carregarAvisos() {
+    avisosDiv.innerHTML = "";
+    avisos.forEach(a => {
+      avisosDiv.innerHTML += `<div class="card">${a}</div>`;
+    });
+  }
+
+  function logout() {
+    localStorage.removeItem("usuarioLogado");
+    location.reload();
+  }
+
+  if (localStorage.getItem("usuarioLogado")) {
+    iniciarApp();
+  }
+</script>
+
+</body>
+</html>
